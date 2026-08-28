@@ -1,0 +1,148 @@
+{
+  "name": "WF-02 — Knowledge Search & Q&A",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5ffb24e7-8975-4f5e-a58b-9c18c9ba6c71",
+      "name": "When chat message received",
+      "webhookId": "4c108734-95be-43e4-b8c1-ccc8895d281e"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are an Internal Knowledge Agent for ABC Technologies.\n\nKnowledge:\nEmployee Handbook:\n- Working hours: 9:00 AM to 6:00 PM, Monday to Friday.\n- Paid leave: 18 days per year.\n- Work from home: Up to 2 days per week with manager approval.\n- Notice period: 30 days.\n- Business expenses must be submitted within 30 days with valid receipts.\n\nRules:\nAnswer employee questions using only the knowledge provided above.\nMention \"Source: Employee Handbook\" when answering from this information.\nIf the information is not available, say:\n\"I couldn't find this information in the available company documents.\"\nNever invent company policies.\nUse conversation memory for relevant follow-up questions.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ed7497bd-04df-4332-8ee8-1f42b68a9099",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "6a5db348-d107-4e62-baee-e91aa1685528",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3.6-27b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "5da1ebe0-0cbd-4837-87f4-258593c32efd",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "JWuypnDd8mmdGf9W",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Search the Internal Knowledge Base and return company information relevant to the employee's question. Use this tool before answering.",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "xq6nAO3kcVCuWthA",
+          "mode": "list",
+          "cachedResultName": "Internal Knowledge Base",
+          "cachedResultUrl": "/projects/Ok53flcRQALdPGOS/datatables/xq6nAO3kcVCuWthA"
+        }
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        384,
+        208
+      ],
+      "id": "49bb3b61-a546-4120-aebc-c4efb8fe1476",
+      "name": "Get row(s) in Data table"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in Data table": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "1924d25b-4353-4dde-a0ee-733c73877739",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d560b4f5bddd6ec0833e6a431ec367630d29a03568376a87077592b2b2af16a7"
+  },
+  "nodeGroups": [],
+  "id": "tnDYdxdm0fzab05o",
+  "tags": []
+}

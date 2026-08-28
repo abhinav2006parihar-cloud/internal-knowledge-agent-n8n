@@ -1,0 +1,233 @@
+{
+  "name": "WF-01 — Document Upload & Knowledge Base",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "847f98a8-b997-49ce-abef-e7790b308cb5",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f765bda8-76ed-4a90-9653-d283406a4c9c",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "document",
+              "description": "Document name or title"
+            },
+            {
+              "name": "category",
+              "description": "Category of the document such as HR, IT, Finance, or Company Policy"
+            },
+            {
+              "name": "summary",
+              "description": "Short summary of the document content"
+            },
+            {
+              "name": "key_information",
+              "description": "Important policies, rules, numbers, dates, and facts from the document"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "2393ff55-1a4c-405d-ac44-eeb40c01c9b1",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "fileSelector": "C:\\Users\\Abhinav Parihar\\Desktop\\Employee Handbook.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4ea52bfb-be0e-46b4-aa1f-134488889ad9",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3.6-27b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        608,
+        208
+      ],
+      "id": "e1573ad8-7631-49cb-83f7-851eb4069f90",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "JWuypnDd8mmdGf9W",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "xq6nAO3kcVCuWthA",
+          "mode": "list",
+          "cachedResultName": "Internal Knowledge Base",
+          "cachedResultUrl": "/projects/Ok53flcRQALdPGOS/datatables/xq6nAO3kcVCuWthA"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Document": "Employee Handbook",
+            "Category": "HR / Company Policy",
+            "Content": "={{ $json.output.key_information }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Document",
+              "displayName": "Document",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Content",
+              "displayName": "Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1008,
+        0
+      ],
+      "id": "ea2d3979-4f1d-4ad9-a435-8997b269bad6",
+      "name": "Insert row"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "9d53ff17-d2a7-48f5-83df-de9e2a147978",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d560b4f5bddd6ec0833e6a431ec367630d29a03568376a87077592b2b2af16a7"
+  },
+  "nodeGroups": [],
+  "id": "XYjeYEfKcYtzwRUI",
+  "tags": []
+}
